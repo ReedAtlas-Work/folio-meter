@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Folio / 文件入库</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#16211e;--gray:#52645e;--line:#c8cdc5;--accent:#234fe1;--paper:#fafaf4;--wash:#eaede6}
+body{background:var(--wash);color:var(--ink);margin:0;font:16px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+main{margin:0 auto;padding:0 5vw 24px;max-width:1320px}
+header,footer,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:26px 0 22px;border-bottom:1px solid var(--ink)}
+.brand{display:flex;gap:12px;align-items:center;font:bold 29px/1 Arial;letter-spacing:-1px}
+.mono,small,footer{font:600 12px/1.4 Consolas,monospace;letter-spacing:.08em}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;line-height:1.2;margin:0}
+section{display:grid;grid-template-columns:1.35fr 1fr;margin:32px 0;background:var(--paper);border:1px solid var(--line)}
+figure{position:relative;display:grid;place-items:center;background:radial-gradient(#cdd5d1 .8px, transparent 1px) center/16px 16px,#f3f5ee;margin:0;border-right:1px solid var(--line);min-height:490px}
+figure:before,figure:after{position:absolute;color:#6e8079;font:24px monospace;content:"+"}
+figure:before{top:12px;left:18px}figure:after{bottom:12px;right:18px}
+figure svg{width:100%;max-width:530px;color:var(--accent)}
+aside{padding:clamp(20px,3.4vw,54px);display:flex;flex-direction:column;justify-content:center}
+small,footer,.muted{color:var(--gray)}.accent{color:var(--accent)}
+h2{font-size:26px;margin:18px 0 6px;line-height:1.3}
+p{margin:0}#detail{font-size:15px;color:var(--gray);min-height:3.3em}
+ol{padding:0;margin:24px 0;list-style:none;border-top:1px solid var(--line)}
+li{padding:13px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+li i{width:11px;height:11px;border:1.5px solid #86938d;border-radius:100%}
+li.active i,li.done i{background:var(--accent);border-color:var(--accent)}
+li.active i{outline:1px solid var(--accent);outline-offset:3px}
+li.active b{color:var(--accent)}
+li span{margin-left:auto;font:14px Consolas,monospace}
+button{cursor:pointer;padding:13px 18px;border:1px solid #a1aaa5;background:transparent;font-family:inherit;font-weight:500;color:var(--ink);border-radius:4px;min-height:46px;font-size:15px}
+button:focus-visible,input:focus-visible{outline:3px solid #d17822;outline-offset:3px}
+button:enabled:hover{box-shadow:0 2px 0 var(--ink);transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:default}
+#primary{background:var(--accent);color:white;border-color:var(--accent);flex:1;font-weight:bold}
+footer{border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}
+label{display:flex;gap:8px;align-items:center;font:14px system-ui;letter-spacing:0;cursor:pointer;color:var(--ink)}
+input{width:17px;height:17px;accent-color:var(--accent)}
+#percent{font:600 65px Arial;letter-spacing:-4px;fill:var(--ink)}
+#count{font:600 15px Consolas,monospace;letter-spacing:1px;fill:var(--gray)}
+#badge{font:600 12px Consolas,monospace;letter-spacing:2px}
+[data-mode="failed"]{--accent:#b14319}[data-mode="complete"]{--accent:#117452}[data-mode="paused"]{--accent:#53645f}
+@media(min-width:761px) and (max-width:980px){section{grid-template-columns:minmax(0,1fr) minmax(335px,1fr)}aside{padding:18px}nav{gap:7px}button{padding:12px 10px}}
+@media(max-width:760px){section{grid-template-columns:1fr;margin:16px 0}figure{min-height:0;border-right:none;border-bottom:1px solid var(--line)}figure svg{max-width:310px}header{padding:18px 0}.brand{font-size:24px}.brand svg{width:30px}#detail{min-height:0}ol{margin:15px 0}li{padding:10px 0}h2{margin-top:10px}aside{padding:20px}.wide{display:none}}
+@media(max-width:405px){nav{gap:8px}button{padding:11px 9px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){button:enabled:hover{transform:none}}
+</style>
+<main data-mode="running">
+<header><div class="brand"><svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><path fill="currentColor" d="M1 1h36l-5 7H1zm0 11h28l-5 7H1zm0 11h20l-5 7H1z"/></svg>Folio</div><span class="mono muted wide">LOCAL IMPORT &nbsp; / &nbsp; 01</span><span class="mono">离线演示 &nbsp; • &nbsp; 24 份文件</span></header>
+<div class="line" style="margin-top:32px"><h1>批量导入</h1><span class="mono muted">BATCH &nbsp; A–024</span></div>
+<section>
+<figure id="meter" role="progressbar" aria-label="导入进度" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0">
+<svg viewBox="0 0 500 455" aria-hidden="true">
+<g fill="none" stroke-width="1" stroke="#bfcbc4">
+<circle cx="250" cy="227" r="193"/><path d="M32 227H468 M250 10V444" stroke-dasharray="3 6"/>
+<circle cx="250" cy="227" r="155" fill="#f3f5ee"/></g>
+<g id="ticks" stroke="#bec8c2" stroke-width="3"></g>
+<circle cx="250" cy="227" r="143" fill="none" stroke="#dce2da" stroke-width="7"/>
+<circle id="arc" transform="rotate(-90 250 227)" cx="250" cy="227" r="143" pathLength="24" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="0 24"/>
+<g id="scanner"><path d="M243 39h14l-7 10z" fill="currentColor"/></g>
+<g id="stack" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" fill="#f3f5ee">
+<path d="m207 177 43 19 43-19-43-19z"/><path d="m207 166 43 19 43-19-43-19z"/>
+<g id="leaf"><path d="m207 155 43 19 43-19-43-19z" fill="currentColor"/><path d="m231 154 17 7 21-9" stroke="#fff" fill="none"/></g></g>
+<path id="stateIcon" d="" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g text-anchor="middle"><text id="percent" x="250" y="260">0%</text><text id="count" x="250" y="294">00 / 24</text>
+<text id="badge" x="250" y="327" fill="currentColor">IMPORT</text></g>
+</svg></figure>
+<aside><div class="line"><small>导入队列</small><small class="accent" id="step">01 / 03</small></div>
+<h2 id="title" role="status" aria-live="polite">正在读取文件</h2>
+<p id="detail"></p>
+<ol><li><i></i><b>读取文件</b><span></span></li><li><i></i><b>核验条目</b><span></span></li><li><i></i><b>写入索引</b><span></span></li></ol>
+<nav><button id="primary">暂停</button><button id="fault">模拟失败</button><button id="reset">重置</button></nav>
+</aside>
+</section>
+<footer><label><input id="motion" type="checkbox">减少动态效果</label><span>演示数据 &nbsp; / &nbsp; 不读取或上传本地文件</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), main=document.querySelector('main');
+const steps=[{start:0,end:6,title:'正在读取文件',detail:'检查文件名和编码，建立本次处理清单。'},
+{start:6,end:18,title:'正在核验条目',detail:'按来源整理条目，检查每份记录是否完整。'},
+{start:18,end:24,title:'正在写入索引',detail:'保存已核验的记录，生成本地查询索引。'}];
+const total=24, period=800, media=matchMedia('(prefers-reduced-motion: reduce)');
+const tickMarks=Array.from({length:total},(_,i)=>{
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+ p.setAttribute('d','M250 56v11');p.setAttribute('transform','rotate('+((i+.5)*15)+' 250 227)');
+ $('ticks').appendChild(p);return p;
+});
+let n=0,mode='running',elapsed=0,last=performance.now(),raf=0,painted='';
+function draw(){
+ const reduced=media.matches||$('motion').checked;
+ const phase=elapsed/period;
+ const move=mode==='running'&&!reduced;
+ $('leaf').setAttribute('transform','translate(0 '+(move?-10*Math.sin(Math.PI*phase):0)+')');
+ $('scanner').setAttribute('transform','rotate('+((n+(!reduced && (mode==='running'||mode==='paused')?phase:0))*15)+' 250 227)');
+ const key=mode+n;
+ if(key===painted)return;
+ painted=key;main.dataset.mode=mode;
+ const i=n<6?0:n<18?1:2, s=steps[i],pad=x=>String(x).padStart(2,'0');
+ const info={
+ running:[s.title,s.detail,'暂停','IMPORT',''],
+ paused:['导入已暂停','已保存进度。继续后将从第 '+(n+1)+' 份开始。','继续','PAUSED','M237 142v38 M263 142v38'],
+ failed:['第 '+(n+1)+' 份'+['读取','核验','写入'][i]+'失败','已完成的 '+n+' 份将保留。重试只处理剩余文件。','重试','RETRY','M250 138v24 M250 179v1'],
+ complete:['导入完成','24 份文件均已完成核验并建立索引。','再次演示','COMPLETE','m225 158 17 18 34-34']
+ }[mode];
+ if($('title').textContent!==info[0]) $('title').textContent=info[0];$('detail').textContent=info[1];$('primary').textContent=info[2];
+ $('badge').textContent=info[3];$('stateIcon').setAttribute('d',info[4]);
+ $('stack').setAttribute('visibility',mode==='running'?'visible':'hidden');
+ $('count').textContent=pad(n)+' / 24';$('percent').textContent=Math.floor(100*n/total)+'%';
+ $('step').textContent=pad(i+1)+' / 03';$('arc').setAttribute('stroke-dasharray',n+' 24');
+ $('meter').setAttribute('aria-valuenow',n);$('meter').setAttribute('aria-valuetext','完成 '+n+' 份，共 24 份');
+ $('fault').disabled=mode!=='running';
+ tickMarks.forEach((el,j)=>el.setAttribute('stroke',j<n?'currentColor':'#bec8c2'));
+ document.querySelectorAll('li').forEach((el,j)=>{
+  const a=steps[j],size=a.end-a.start;
+  el.className=n>=a.end?'done':i===j?'active':'';
+  el.querySelector('span').textContent=pad(Math.max(0,Math.min(size,n-a.start)))+' / '+pad(size);
+ });
+}
+function tick(now){
+ elapsed+=Math.min(100,Math.max(0,now-last)); last=now;
+ if(elapsed>=period){elapsed-=period;n++;if(n===total){mode='complete';elapsed=0}}
+ draw();if(mode==='running')raf=requestAnimationFrame(tick);
+}
+function change(to,startOver=false){
+ cancelAnimationFrame(raf);
+ if(startOver){n=0;elapsed=0}
+ mode=to;last=performance.now();draw();
+ if(mode==='running'&&!document.hidden)raf=requestAnimationFrame(tick);
+}
+$('primary').onclick=()=>change(mode==='running'?'paused':'running',mode==='complete');
+$('reset').onclick=()=>change('running',true);
+$('fault').onclick=()=>{if(mode==='running'){change('failed');$('primary').focus({preventScroll:true})}};
+$('motion').onchange=draw;
+function sync(){ $('motion').checked=media.matches;$('motion').disabled=media.matches;draw() }
+media.addEventListener('change',sync);
+document.addEventListener('visibilitychange',()=>change(mode));
+sync();change('running');
+</script>
+</html>

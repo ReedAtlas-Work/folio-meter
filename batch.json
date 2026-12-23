@@ -1,0 +1,38 @@
+{
+  "id": "A–024",
+  "total": 24,
+  "unit_ms": 800,
+  "percent": "floor",
+  "stages": [
+    {
+      "label": "读取文件",
+      "size": 6
+    },
+    {
+      "label": "核验条目",
+      "size": 12
+    },
+    {
+      "label": "写入索引",
+      "size": 6
+    }
+  ],
+  "events": [
+    {
+      "after": 6,
+      "action": "pause"
+    },
+    {
+      "after": 6,
+      "action": "resume"
+    },
+    {
+      "after": 10,
+      "action": "fail"
+    },
+    {
+      "after": 10,
+      "action": "retry"
+    }
+  ]
+}
